@@ -1,0 +1,43 @@
+[
+  {
+    "id": "churchlandNeuralPopulationDynamics2012",
+    "type": "article-journal",
+    "title": "Neural population dynamics during reaching",
+    "author": [
+      {
+        "family": "Churchland",
+        "given": "Mark M."
+      },
+      {
+        "family": "Cunningham",
+        "given": "John P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2012
+        ]
+      ]
+    },
+    "container-title": "Nature",
+    "DOI": "10.1038/nature11129",
+    "keyword": "motor",
+    "custom": {
+      "biblio": {
+        "id": "p1",
+        "type": "article",
+        "tags": [
+          "motor"
+        ],
+        "collections": [
+          "c1"
+        ],
+        "savedBecause": "rotations",
+        "addedAt": "2026-10-01T00:00:00.000Z",
+        "note": "notes/churchlandNeuralPopulationDynamics2012.md",
+        "source": "manual"
+      }
+    }
+  }
+]

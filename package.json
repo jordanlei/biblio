@@ -28,6 +28,8 @@
     "site:deploy": "npm run site:build && firebase deploy --config firebase.site.json --project biblio-website --only hosting --non-interactive",
     "test:e2e": "playwright test",
     "test:boundaries": "node scripts/check-boundaries.mjs",
+    "test:local": "node --test scripts/local/biblio-local.test.mjs",
+    "local": "node scripts/local/biblio-local.mjs",
     "test:extension:live": "npm run build:extension && node apps/extension/tests/live.mjs",
     "update:translators": "node apps/extension/scripts/update-translators.mjs"
   },

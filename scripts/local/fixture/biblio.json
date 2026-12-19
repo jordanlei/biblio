@@ -1,0 +1,12 @@
+{
+  "format": "biblio-library",
+  "version": 1,
+  "generator": "Biblio web",
+  "collections": [
+    {
+      "id": "c1",
+      "name": "Motor",
+      "parent": null
+    }
+  ]
+}
