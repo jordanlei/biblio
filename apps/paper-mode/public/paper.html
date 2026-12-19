@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paper mode · a paper</title>
+<link rel="stylesheet" href="paper-mode.css" />
+<!-- The paper page from the approved v3 mockup (Searchbase app/mockups/paper-mode/v3/paper.html): the skim, the
+     explainer and the Feynman check-in, in that order, then the PDF with its pinned notes. Filled from real data:
+     the library entry, the Searchbase explainer, and what paper mode has saved. ?key=<citation key> -->
+<style>
+  .pp { max-width: 940px; margin: 0 auto; padding: 26px 32px 60px; display: grid; gap: 22px; }
+  .pp h1 { font: 500 28px/1.18 var(--serif); margin: 2px 0 6px; }
+  .pp .m { color: var(--ink-soft); font-size: 14px; }
+  .lvl { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-size: 13.5px; color: var(--ink-soft); }
+  .spine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .st { position: relative; display: flex; flex-direction: column; gap: 9px; padding: 14px 16px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); min-height: 250px; }
+  .st.next { border-color: var(--violet); box-shadow: 0 0 0 1px var(--violet) inset; }
+  .st .n { font: 11px var(--mono); color: var(--dim); display: flex; gap: 8px; align-items: center; }
+  .st .n .ok { color: var(--teal); }
+  .st .n .nx { color: var(--violet); }
+  .st h3 { font: 500 19px/1.2 var(--serif); color: var(--ink); }
+  .st p { font-size: 14px; color: var(--ink-mid); line-height: 1.45; }
+  .st q { color: var(--ink); }
+  .st .thumb { height: 104px; border-radius: 7px; background: #fbfaf6 center / contain no-repeat; border: 1px solid var(--border); }
+  .st .foot { margin-top: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .st .quiet { font-size: 12.5px; }
+  .pdf { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); }
+  .pdf .pg { height: 150px; border-radius: 4px; background: #fff center top / cover no-repeat; box-shadow: 0 4px 14px rgba(0,0,0,.25); display: block; }
+  .pdf .pins { display: grid; gap: 8px; align-content: start; }
+  .pin-n { font-size: 14px; color: var(--ink-mid); padding-left: 10px; border-left: 3px solid var(--amber); }
+  .pin-n .k { display: block; font: 10.5px var(--mono); color: var(--amber); }
+  .also { display: grid; gap: 0; }
+  .also .row { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--border); font-size: 14px; color: var(--ink-mid); }
+  .also .row b { color: var(--ink); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script src="shell.js"></script>
+<script>
+boot().then(render).catch(failed)
+function render() {
+  const K = params.get('key') ?? DATA.papers[0].key, P = byKey[K]
+  if (!P) throw new Error(`No paper ${K} in the library.`)
+  const S = P.state, E = P.explainer, checks = (S.history ?? []).filter(h => h.how === 'feynman')
+  const target = S.depth === 'deep dive' ? 'method' : 'skimmed', idx = id => LEVELS.findIndex(l => l.id === id)
+  const reached = idx(S.level) >= idx(target)
+  // Which of the three is next: the first one this paper still needs.
+  const skimOk = !!S.skim, expOk = !!E, expNeeded = S.depth === 'deep dive', checkOk = checks.length > 0 && reached
+  const next = !skimOk ? 'skim' : expNeeded && !expOk ? 'explainer' : !checkOk ? 'check' : null
+  const mark = (ok, id, needed = true) => ok ? '<span class="ok">✓ done</span>' : next === id ? '<span class="nx">● next</span>' : needed ? '<span>to do</span>' : '<span>not needed</span>'
+  const rels = relationsOf(K)
+
+  const skim = S.skim
+    ? `<p><span class="label" style="display:block">Question</span>${esc(S.skim.q)}</p><p><span class="label" style="display:block">Answer</span>${esc(S.skim.a)}</p>
+       <p class="quiet">Written from ${esc(S.skim.from ?? 'the paper')}.</p>
+       <div class="foot"><a class="btn" href="skim.html?key=${K}">Read the skim</a></div>`
+    : `<p>No skim yet. ${P.abstract ? 'The agent can write the question and the answer from the abstract and the first pages.' : 'There is no abstract in the library, so the agent would write it from the first pages of the PDF.'}</p>
+       <div class="foot"><button class="btn go" id="write-skim">Write the skim</button><span id="skim-busy"></span></div>`
+  const explainer = E
+    ? { title: `Explainer · ${E.scenes} scenes${E.minutes ? `, about ${E.minutes} minutes` : ''}`, thumb: E.thumb && file(E.thumb),
+        body: esc(E.question), foot: `<a class="btn${next === 'explainer' ? ' go' : ''}" href="explainer.html?key=${K}">${icon('play', 11)} Play</a><span class="quiet">${E.steps} steps</span>` }
+    : expNeeded
+      ? { title: 'No explainer yet', body: 'This paper is worth a deep dive, and an explainer is how to get there. Explainers are made in Searchbase, with the paper-explainer skill.', foot: '' }
+      : { title: 'No explainer', body: 'A skim is enough for this paper, so it does not need one.', foot: '' }
+  const last = checks.at(-1)
+  const check = checks.length
+    ? `<p>${checks.length === 1 ? 'You explained it back once' : `You explained it back ${checks.length} times`}, last on ${day(last.on)}.${reached ? ' That holds for what this paper needs.' : ''}</p>
+       <p class="quiet">Last time: <q>${esc(last.explanation.slice(0, 160))}${last.explanation.length > 160 ? '…' : ''}</q></p>`
+    : `<p>Say in your own words what the paper asks, what it found${S.depth === 'deep dive' ? ' and how they showed it' : ''}. The agent tells you what holds and asks about what’s vague.${!reached ? '' : ' You are already where this paper needs you.'}</p>`
+  const pins = (S.notes ?? [])
+  document.getElementById('app').innerHTML = rail('library') + `<main class="main">
+    ${backBar(P.cite, 'library.html', `<a class="btn" href="graph.html?local=${K}">${icon('graph', 13)} ${rels.length} relation${rels.length === 1 ? '' : 's'}</a>`, 'Back to the library')}
+    <div class="scroll" style="padding:0"><div class="pp">
+      <div><h1>${esc(P.title)}</h1><p class="m">${P.cite}${P.venue ? ` · <i class="serif">${esc(P.venue)}</i>` : ''}</p>
+        <div class="lvl">${under(S.level)}<span class="faint">·</span><span>${depthWords(P)}</span>
+          ${S.level === 'heard' && S.skim ? `<span class="spacer"></span><button class="btn" id="skimmed">${icon('check', 12)} I’ve skimmed it</button>` : ''}</div></div>
+      <div class="spine">
+        <section class="st${next === 'skim' ? ' next' : ''}"><span class="n">1 · SKIM · 2 MIN ${mark(skimOk, 'skim')}</span><h3>The question and the answer</h3>${skim}</section>
+        <section class="st${next === 'explainer' ? ' next' : ''}"><span class="n">2 · EXPLAINER ${mark(expOk, 'explainer', expNeeded)}</span><h3>${explainer.title}</h3>
+          ${explainer.thumb ? `<div class="thumb" style="background-image:url('${explainer.thumb}')"></div>` : ''}
+          <p>${explainer.body}</p><div class="foot">${explainer.foot}</div></section>
+        <section class="st${next === 'check' ? ' next' : ''}"><span class="n">3 · CHECK-IN ${mark(checkOk, 'check')}</span><h3>Explain it back</h3>
+          ${check}<div class="foot"><a class="btn${next === 'check' ? ' go' : ''}" href="feynman.html?key=${K}">${checks.length ? 'Explain it again' : 'Explain it back'}</a></div></section>
+      </div>
+      <div><p class="label" style="margin-bottom:8px">The PDF</p>
+        ${P.pdf ? `<div class="pdf"><a class="pg" href="reader.html?key=${K}" style="background-image:url('/api/pdf/${K}/page/1.png')" aria-label="Open the PDF"></a>
+          <div class="pins">${pins.length ? pins.map(n => `<div class="pin-n"><span class="k">${n.page ? `p. ${n.page}` : 'the paper'} · ${day(n.added)}</span>${esc(n.text)}</div>`).join('')
+            : '<p class="quiet">No notes pinned yet. Open the PDF and type a note beside the page it is about.</p>'}
+            <div><a class="btn" href="reader.html?key=${K}">Open the PDF</a></div></div></div>`
+          : '<div class="pdf" style="grid-template-columns:1fr"><p class="quiet">No PDF in the library for this paper yet. Add one in Biblio.</p></div>'}</div>
+      ${P.hasNotes || P.saved ? `<div><p class="label" style="margin-bottom:4px">Also on this paper</p><div class="also">
+        ${P.hasNotes ? `<div class="row"><b>Your notes in Biblio</b><span>Shown beside the PDF.</span><a class="btn" href="reader.html?key=${K}">Read them</a></div>` : ''}
+        ${P.saved ? `<div class="row"><b>Why you saved it</b><span>${esc(P.saved)}</span><span></span></div>` : ''}</div></div>` : ''}
+    </div></div>
+  </main>`
+  wireRail()
+  document.getElementById('write-skim')?.addEventListener('click', async ev => {
+    ev.target.disabled = true; document.getElementById('skim-busy').innerHTML = '<span class="busy">Reading the paper…</span>'
+    try { await post(`/api/paper/${K}/skim`); location.reload() } catch (e) { document.getElementById('skim-busy').textContent = e.message; ev.target.disabled = false }
+  })
+  document.getElementById('skimmed')?.addEventListener('click', async () => { await post(`/api/paper/${K}/level`, { level: 'skimmed', how: 'you said so' }); location.reload() })
+}
+</script>
+</body>
+</html>

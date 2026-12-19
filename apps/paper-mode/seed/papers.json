@@ -1,0 +1,245 @@
+{
+ "source": "The agent’s proposal of categories, tags, depth and a starting level for each paper (projects/papers/results/2026-12-18-paper-mode-proposal.md in Searchbase); skims written for the v3 mockup. Yours to change.",
+ "categories": [
+  {
+   "id": "affordances",
+   "label": "Motor metamers and affordances",
+   "ink": "#7cc0b0"
+  },
+  {
+   "id": "planning",
+   "label": "Planning and NHP Tetris",
+   "ink": "#e7c15c"
+  },
+  {
+   "id": "dynamics",
+   "label": "Neural population dynamics",
+   "ink": "#86b8ea"
+  },
+  {
+   "id": "beside",
+   "label": "Learning, memory and psychiatry",
+   "ink": "#ec9d95"
+  }
+ ],
+ "levels": [
+  {
+   "id": "heard",
+   "words": "heard of it",
+   "means": "You know it exists and roughly what it is about."
+  },
+  {
+   "id": "skimmed",
+   "words": "skimmed",
+   "means": "You can say its question, its answer and the one figure that matters."
+  },
+  {
+   "id": "result",
+   "words": "can explain the main result",
+   "means": "You can tell the result in your own words, without the paper."
+  },
+  {
+   "id": "method",
+   "words": "can explain the method and its limits",
+   "means": "You can say how they showed it and where it stops holding."
+  }
+ ],
+ "papers": {
+  "gibsonEcologicalApproachVisual2014": {
+   "cats": [
+    "affordances"
+   ],
+   "tags": [
+    "affordances",
+    "ecological psychology"
+   ],
+   "depth": "skim",
+   "level": "result",
+   "why": "The source of affordances; you need the idea, not the whole book. Read, with notes."
+  },
+  "chemeroOutlineTheoryAffordances2003": {
+   "cats": [
+    "affordances"
+   ],
+   "tags": [
+    "affordances",
+    "ecological psychology"
+   ],
+   "depth": "skim",
+   "level": "result",
+   "why": "Your notes: “too philosophical for me”, but you summarised every argument. Read, with notes.",
+   "skim": {
+    "q": "Is an affordance a property of the environment, as Gibson has it, or something else?",
+    "a": "A relation, like “taller than”: it holds between an animal’s abilities and a feature of the environment, and exists whether or not anyone perceives it.",
+    "from": "your own outline (library notes)"
+   }
+  },
+  "warrenPerceivingAffordancesVisual1984": {
+   "cats": [
+    "affordances"
+   ],
+   "tags": [
+    "affordances",
+    "ecological psychology",
+    "action selection"
+   ],
+   "depth": "skim",
+   "level": "result",
+   "why": "The stair-climbing ratio: one measured affordance. Read, with notes."
+  },
+  "braunMotorTaskVariation2009": {
+   "cats": [
+    "affordances"
+   ],
+   "tags": [
+    "motor learning",
+    "structural learning"
+   ],
+   "depth": "deep dive",
+   "level": "skimmed",
+   "why": "Structural learning is close to motor metamers’ question; worth the method. On Skim, with notes."
+  },
+  "cisekIntegratedNeuralProcesses2006": {
+   "cats": [
+    "affordances",
+    "dynamics"
+   ],
+   "tags": [
+    "affordances",
+    "action selection",
+    "premotor cortex",
+    "computational model"
+   ],
+   "depth": "deep dive",
+   "level": "skimmed",
+   "why": "Has a 9-scene explainer; affordance competition in PMd sits between two of your projects.",
+   "skim": {
+    "q": "When there are two places you could reach, does the brain plan one reach after deciding, or both reaches before?",
+    "a": "Both. Premotor cortex holds each option as a bump of activity, and the bumps compete until one wins.",
+    "from": "the explainer’s first scene and the abstract"
+   }
+  },
+  "hoPeopleConstructSimplified2022": {
+   "cats": [
+    "planning",
+    "affordances"
+   ],
+   "tags": [
+    "planning",
+    "resource-rationality"
+   ],
+   "depth": "deep dive",
+   "level": "method",
+   "why": "You made a journal club deck for it. Read.",
+   "skim": {
+    "q": "How do people plan in a world too big to represent in full?",
+    "a": "They build a construal: a simplified version of the task that keeps only the obstacles that matter for this plan, trading a little reward for much less thinking.",
+    "from": "the abstract and your journal club deck"
+   }
+  },
+  "bazarjaniHippocampalReplayRepairs2026": {
+   "cats": [
+    "planning"
+   ],
+   "tags": [
+    "planning",
+    "hippocampal replay",
+    "computational model"
+   ],
+   "depth": "skim",
+   "level": "heard",
+   "why": "A planning account of replay; a skim says whether NHP Tetris needs more. Inbox.",
+   "skim": {
+    "q": "Why is replay ordered, prospective before retrospective, and why does it sometimes target goals the animal has abandoned?",
+    "a": "Replay repairs the cognitive map. A map built for planning treats the goal as part of its structure, so every goal change needs two repairs: make the new goal an end point, and undo the old one. The larger repair is replayed first.",
+    "from": "the abstract and Fig. 1"
+   }
+  },
+  "caiGeneralizedHippocampalReplay2026": {
+   "cats": [
+    "planning"
+   ],
+   "tags": [
+    "hippocampal replay"
+   ],
+   "depth": "skim",
+   "level": "heard",
+   "why": "Read beside Bazarjani (2026): the other account of replay. Inbox."
+  },
+  "machensFunctionalButNot2010": {
+   "cats": [
+    "dynamics"
+   ],
+   "tags": [
+    "prefrontal cortex",
+    "population geometry",
+    "working memory"
+   ],
+   "depth": "deep dive",
+   "level": "heard",
+   "why": "Has an explainer; the demixing idea behind subspace analyses. To read."
+  },
+  "elsayedReorganizationBetweenPreparatory2016": {
+   "cats": [
+    "dynamics"
+   ],
+   "tags": [
+    "premotor cortex",
+    "population geometry"
+   ],
+   "depth": "deep dive",
+   "level": "heard",
+   "why": "Has an explainer; preparation and movement in orthogonal subspaces. Inbox, no PDF yet."
+  },
+  "beckerRepresentationalSimilarityModulates2026": {
+   "cats": [
+    "beside"
+   ],
+   "tags": [
+    "novelty",
+    "computational model"
+   ],
+   "depth": "skim",
+   "level": "heard",
+   "why": "From the PDF: a model of how stimulus similarity shapes novelty responses in mouse V1 and exploration. No saved reason. Inbox."
+  },
+  "beraModelingDecisionDynamics2026": {
+   "cats": [
+    "beside"
+   ],
+   "tags": [
+    "working memory",
+    "reinforcement learning",
+    "computational psychiatry"
+   ],
+   "depth": "skim",
+   "level": "heard",
+   "why": "Recommended by Hitchcock; RLWM with decision dynamics, in schizophrenia. No shelf."
+  },
+  "hitchcockHowWorkingMemory2025": {
+   "cats": [
+    "beside"
+   ],
+   "tags": [
+    "working memory",
+    "reinforcement learning",
+    "computational psychiatry"
+   ],
+   "depth": "skim",
+   "level": "skimmed",
+   "why": "RLWM with punishment as well as reward. On Skim, with notes."
+  },
+  "pandeyInferringLatentSelf2026": {
+   "cats": [
+    "beside"
+   ],
+   "tags": [
+    "computational psychiatry",
+    "computational model"
+   ],
+   "depth": "skim",
+   "level": "heard",
+   "why": "Inferring latent self-schemas from behaviour. No shelf, no saved reason."
+  }
+ }
+}

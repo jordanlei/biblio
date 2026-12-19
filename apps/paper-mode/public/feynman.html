@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paper mode · explain it back</title>
+<link rel="stylesheet" href="paper-mode.css" />
+<!-- The Feynman check-in (v3 mockup feynman.html), made more conversational (Jordan, 19 December 2026: "Love this. You
+     can be more conversational"): the agent talks like a colleague across the desk, in plain paragraphs; what is vague
+     comes as questions inside the reply, with a small "show me" link to the explainer step that fills each, instead of
+     a table of gaps. A check-in only ever moves a paper deeper. ?key=<citation key> -->
+<style>
+  .msg.sb .reply p { margin: 0 0 10px; color: var(--ink-mid); font-size: 15.5px; line-height: 1.6; }
+  .msg.you .said { white-space: pre-wrap; font-weight: 400; }
+  .moved { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
+  .earlier { display: flex; align-items: center; gap: 10px; margin: 8px 0 22px; font: 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  .earlier::before, .earlier::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+  .composer textarea { width: 100%; min-height: 56px; max-height: 240px; resize: none; border: 0; background: none; color: var(--ink); font: 15px/1.5 var(--sans); outline: none; padding: 0; }
+  .composer .send:disabled { opacity: .4; }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script src="shell.js"></script>
+<script>
+const K = params.get('key')
+let P, session = [], explainerSteps = null
+const time = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+const you = (text, at) => `<div class="msg you"><p class="meta">You · ${at}</p><div class="said">${esc(text)}</div></div>`
+const sb = (at, body) => `<div class="msg sb"><p class="meta">Paper mode · ${at}</p>${body}</div>`
+const showMe = g => g.scene ? `<a class="ask" href="explainer.html?key=${K}&s=${g.scene}&i=${g.step ?? 1}">${icon('play', 10)} ${esc(g.about)} · ${esc(g.where ?? `Scene ${g.scene}`)}</a>`
+  : `<span class="ask" style="cursor:default">${esc(g.about)}${g.where ? ` · ${esc(g.where)}` : ''}</span>`
+const replyBody = (r, moved) => `<div class="reply">${String(r.reply).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</div>
+  ${r.gaps?.length ? `<div class="chips">${r.gaps.map(showMe).join('')}</div>` : ''}
+  ${moved ? `<p class="moved">${under(moved.from)}<span>→</span>${under(moved.to)}<span class="spacer"></span><button class="linkish" data-undo="${moved.from}">Set it back</button></p>` : ''}`
+
+function opener() {
+  const S = P.state, checks = (S.history ?? []).filter(h => h.how === 'feynman')
+  const ask = S.depth === 'deep dive' ? 'what it asks, what they found and how they showed it' : 'what it asks and what it found'
+  return sb('now', `<div class="reply"><p>${checks.length ? 'Go again whenever you’re ready.' : 'Go ahead.'} Tell me ${esc(P.cite)} the way you’d tell a first-year student, without the paper open: ${ask}. I’ll tell you what holds and ask about anything that sounds vague. Nothing gets marked, and the paper only ever moves deeper.</p></div>
+    <p class="moved">Where you are now: ${under(S.level)}</p>`)
+}
+function draw() {
+  const past = (P.state.history ?? []).filter(h => h.how === 'feynman')
+  const old = past.map(h => you(h.explanation, `${day(h.on)} ${time(h.on)}`) + sb(`${day(h.on)} ${time(h.on)}`, replyBody(h, h.level !== h.from ? { from: h.from, to: h.level } : null).replace(/<button[^>]*>.*?<\/button>/, ''))).join('')
+  document.getElementById('conv').innerHTML = (old ? old + '<div class="earlier">Now</div>' : '') + opener() + session.map(m => m.who === 'you' ? you(m.text, m.at) : m.busy ? sb(m.at, '<span class="busy">Thinking about what you said…</span>') : sb(m.at, replyBody(m, m.moved))).join('')
+  document.querySelector('.scroll').scrollTop = 1e6
+  document.querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => { await post(`/api/paper/${K}/level`, { level: b.dataset.undo, how: 'set back by you' }); P.state.level = b.dataset.undo; b.closest('.moved').innerHTML = `Set back to ${under(b.dataset.undo)}` })
+}
+async function send() {
+  const box = document.getElementById('say'), text = box.value.trim(); if (!text) return
+  box.value = ''; document.getElementById('send').disabled = true
+  const at = time(new Date().toISOString())
+  session.push({ who: 'you', text, at }); const wait = { who: 'sb', busy: true, at }; session.push(wait); draw()
+  try {
+    const r = await post(`/api/paper/${K}/feynman`, { messages: session.filter(m => !m.busy).map(m => ({ who: m.who, text: m.who === 'you' ? m.text : m.reply })) })
+    Object.assign(wait, { busy: false, reply: r.reply, gaps: r.gaps, moved: r.moved, at: time(new Date().toISOString()) })
+    if (r.moved) P.state.level = r.moved.to
+  } catch (e) { Object.assign(wait, { busy: false, reply: `I couldn’t answer just now: ${e.message}`, gaps: [] }) }
+  document.getElementById('send').disabled = false; draw()
+}
+boot().then(() => {
+  P = byKey[K]; if (!P) throw new Error(`No paper ${K} in the library.`)
+  document.getElementById('app').innerHTML = rail('library') + `<main class="main">
+    ${backBar(`${P.cite} · Explain it back`, `paper.html?key=${K}`, P.explainer ? `<a class="btn" href="explainer.html?key=${K}">${icon('play', 11)} The explainer</a>` : '')}
+    <div class="scroll"><div class="conv" id="conv"></div></div>
+    <div class="composer-wrap"><div class="composer">
+      <textarea id="say" placeholder="Explain it in your own words, or ask…" aria-label="Your explanation"></textarea>
+      <div class="row"><span class="quiet">Enter to send · Shift+Enter for a new line</span><span class="spacer"></span><button class="send" id="send" aria-label="Send">${icon('up', 15)}</button></div>
+    </div></div>
+  </main>`
+  wireRail(); draw()
+  const box = document.getElementById('say')
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } })
+  document.getElementById('send').onclick = send
+  if (params.get('say')) { box.value = params.get('say') }
+  box.focus()
+}).catch(failed)
+</script>
+</body>
+</html>

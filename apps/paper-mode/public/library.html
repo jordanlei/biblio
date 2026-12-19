@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paper mode · Library</title>
+<link rel="stylesheet" href="paper-mode.css" />
+<style>
+  .lib { max-width: 900px; margin: 0 auto; padding: 18px 32px 60px; }
+  .lib-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .lib-head .seg a { padding: 4px 10px; font-size: 12.5px; color: var(--ink-soft); text-decoration: none; }
+  .lib-head .seg a.on { background: var(--violet-wash); color: var(--ink); }
+  .group h2 { display: flex; align-items: center; gap: 8px; margin: 26px 0 4px; font: 10.5px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .group h2 svg { color: var(--ink-soft); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .row .t { font: 500 17px/1.3 var(--serif); color: var(--ink); text-decoration: none; }
+  .row .t:hover { color: var(--violet); }
+  .row .m { font-size: 13px; color: var(--ink-soft); }
+  .row .r { grid-row: 1 / span 2; grid-column: 2; display: grid; justify-items: end; gap: 4px; align-content: start; }
+  .row .tg { grid-column: 1; font-size: 12.5px; color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script src="shell.js"></script>
+<script src="graph.js"></script>
+<script>
+boot().then(() => {
+  const view = params.get('view') ?? 'categories'
+  const mats = p => [p.explainer && 'explainer', p.pdf && 'PDF', p.hasNotes && 'notes'].filter(Boolean).join(' · ')
+  const row = p => `<div class="row">
+    <a class="t" href="paper.html?key=${p.key}">${esc(p.title)}</a>
+    <div class="r">${under(p.state.level)}<span class="quiet">${depthWords(p)}${mats(p) ? ` · ${mats(p)}` : ''}</span></div>
+    <div class="m">${p.cite}${p.venue ? ` · <i class="serif">${esc(p.venue)}</i>` : ''}</div>
+    <div class="tg">${view === 'categories' ? (p.state.tags ?? []).join(' · ') : (p.tags.join(' · ') || 'no tags') + ' · ' + shelfWord(p)}</div></div>`
+  const groups = view === 'categories'
+    ? [...CATEGORIES.map(c => ({ head: shapeIcon(SHAPES[c.id] ?? 'circle') + c.label, papers: DATA.papers.filter(p => p.state.cats?.[0] === c.id) })),
+       { head: 'Not sorted yet', papers: DATA.papers.filter(p => !p.state.cats?.length) }].filter(g => g.papers.length)
+    : [...SHELVES, { id: null, label: 'No shelf' }].map(s => ({ head: s.label, papers: DATA.papers.filter(p => p.shelf === s.id) })).filter(g => g.papers.length)
+  document.getElementById('app').innerHTML = rail('library') + `<main class="main">
+    ${topBar('Library', `${DATA.papers.length} papers in Biblio`)}
+    <div class="scroll" style="padding:0"><div class="lib">
+      <div class="lib-head"><span class="seg"><a class="${view === 'categories' ? 'on' : ''}" href="library.html">By category</a><a class="${view === 'shelves' ? 'on' : ''}" href="library.html?view=shelves">By Biblio shelf</a></span></div>
+      ${groups.map(g => `<section class="group"><h2>${g.head}</h2>${g.papers.map(row).join('')}</section>`).join('')}
+    </div></div>
+  </main>`
+  wireRail()
+}).catch(failed)
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "@biblio/paper-mode",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Paper mode: a local app for understanding the papers in a Biblio library (skim, explainer, Feynman check-in, PDF, relations graph).",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "shots": "node test/shots.mjs"
+  }
+}

@@ -31,7 +31,9 @@
     "test:local": "node --test scripts/local/biblio-local.test.mjs",
     "local": "node scripts/local/biblio-local.mjs",
     "test:extension:live": "npm run build:extension && node apps/extension/tests/live.mjs",
-    "update:translators": "node apps/extension/scripts/update-translators.mjs"
+    "update:translators": "node apps/extension/scripts/update-translators.mjs",
+    "paper-mode": "node apps/paper-mode/server.mjs",
+    "test:paper-mode": "node --test apps/paper-mode/test/*.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

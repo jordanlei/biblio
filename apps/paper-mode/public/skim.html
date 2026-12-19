@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paper mode · skim</title>
+<link rel="stylesheet" href="paper-mode.css" />
+<!-- A skim (v3 mockup skim.html): the question, the answer, and the first page to glance at. ?key=<citation key> -->
+<style>
+  .sk { max-width: 760px; margin: 0 auto; padding: 28px 32px 60px; display: grid; gap: 18px; }
+  .sk h1 { font: 500 27px/1.2 var(--serif); margin: 2px 0 4px; }
+  .sk .m { color: var(--ink-soft); font-size: 14px; }
+  .qa2 { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px 18px; font: 400 18px/1.5 var(--serif); color: var(--ink); }
+  .qa2 .label { padding-top: 6px; }
+  .figbox { border-radius: 10px; background: #fff; border: 1px solid var(--border); overflow: hidden; max-height: 420px; }
+  .figbox img { display: block; width: 100%; }
+  .abs { font-size: 14.5px; color: var(--ink-mid); }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script src="shell.js"></script>
+<script>
+boot().then(() => {
+  const K = params.get('key'), P = byKey[K], S = P.state
+  document.getElementById('app').innerHTML = rail('library') + `<main class="main">
+    ${backBar(`${P.cite} · Skim`, `paper.html?key=${K}`, P.pdf ? `<a class="btn" href="reader.html?key=${K}">Open the PDF</a>` : '')}
+    <div class="scroll" style="padding:0"><div class="sk">
+      <div><p class="label">Skim · about two minutes</p><h1>${esc(P.title)}</h1><p class="m">${P.cite}${P.venue ? ` · <i class="serif">${esc(P.venue)}</i>` : ''}</p></div>
+      ${S.skim ? `<div class="qa2"><span class="label">Question</span><span>${esc(S.skim.q)}</span><span class="label">Answer</span><span>${esc(S.skim.a)}</span></div>`
+        : '<p class="quiet">No skim yet: write one from the paper page.</p>'}
+      ${P.pdf ? `<div class="figbox"><img src="/api/pdf/${K}/page/1.png" alt="First page"></div>` : ''}
+      ${P.abstract ? `<div><p class="label" style="margin-bottom:6px">Abstract</p><p class="abs">${esc(P.abstract)}</p></div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center">${under(S.level)}<span class="spacer"></span><a class="btn" href="feynman.html?key=${K}">Explain it back</a>
+        ${S.level === 'heard' ? `<button class="btn go" id="skimmed">${icon('check', 12)} I’ve skimmed it</button>` : ''}</div>
+      ${S.skim ? `<p class="quiet">Written from ${esc(S.skim.from ?? 'the paper')}.</p>` : ''}
+    </div></div>
+  </main>`
+  wireRail()
+  document.getElementById('skimmed')?.addEventListener('click', async () => { await post(`/api/paper/${K}/level`, { level: 'skimmed', how: 'you said so' }); location.reload() })
+}).catch(failed)
+</script>
+</body>
+</html>
